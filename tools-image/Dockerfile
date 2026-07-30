@@ -71,6 +71,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
     esac; \
     commit_sha="$(git -C /src/infra rev-parse --short HEAD)"; \
     CGO_ENABLED=0 GOOS=linux GOARCH="$TARGETARCH" \
+      GOPROXY=https://goproxy.cn,direct \
       go build \
         -ldflags "-X=main.commitSHA=${commit_sha} -s -w" \
         -o /out/envd \
