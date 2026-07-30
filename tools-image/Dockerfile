@@ -27,7 +27,7 @@
 #   GO_VERSION           Go toolchain used to compile envd.
 #   BUSYBOX_IMAGE        BusyBox image copied into the guest tools rootfs.
 
-ARG BUSYBOX_IMAGE=busybox:1.37.0-musl
+ARG BUSYBOX_IMAGE=busybox:1.37.0
 ARG DEBIAN_VERSION=bookworm
 ARG GO_VERSION=1.25.4
 ARG TARGETPLATFORM=linux/amd64
