@@ -95,7 +95,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 #   /agentenv/envd                compiled control-plane daemon
 #   /agentenv/bin/busybox         stable helper binary for init scripts
 # ---------------------------------------------------------------------------
-FROM --platform=${TARGETPLATFORM} ${BUSYBOX_IMAGE} AS rootfs
+FROM --platform=$BUILDPLATFORM ${BUSYBOX_IMAGE} AS rootfs
 
 ARG TOOLS_VERSION
 
