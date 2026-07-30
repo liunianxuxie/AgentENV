@@ -1,4 +1,3 @@
-use std::collections::HashMap;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -28,17 +27,6 @@ struct SetupDependencyManifest {
 
 #[derive(Debug, Deserialize)]
 struct ManifestDownload {
-    version: String,
-    url: String,
-    /// Per-architecture overrides. When the host architecture matches a key,
-    /// the override's `version` and `url` replace the top-level defaults
-    /// (unless the user has set explicit config values).
-    #[serde(default)]
-    arch: HashMap<String, ArchManifestDownload>,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-struct ArchManifestDownload {
     version: String,
     url: String,
 }
@@ -117,17 +105,16 @@ async fn ensure_firecracker(
         return Ok(());
     }
 
-    let arch_override = manifest.firecracker.arch.get(arch);
-    let fc_version = config.firecracker.version.as_deref().unwrap_or(
-        arch_override
-            .map(|a| a.version.as_str())
-            .unwrap_or(&manifest.firecracker.version),
-    );
-    let fc_url_template = config.firecracker.url.as_deref().unwrap_or(
-        arch_override
-            .map(|a| a.url.as_str())
-            .unwrap_or(&manifest.firecracker.url),
-    );
+    let fc_version = config
+        .firecracker
+        .version
+        .as_deref()
+        .unwrap_or(&manifest.firecracker.version);
+    let fc_url_template = config
+        .firecracker
+        .url
+        .as_deref()
+        .unwrap_or(&manifest.firecracker.url);
     let fc_dir = fc_path
         .parent()
         .context("resolved firecracker binary path has no parent")?;
@@ -157,17 +144,12 @@ async fn ensure_kernel(
         return Ok(());
     }
 
-    let arch_override = manifest.kernel.arch.get(arch);
-    let kernel_version = config.kernel.version.as_deref().unwrap_or(
-        arch_override
-            .map(|a| a.version.as_str())
-            .unwrap_or(&manifest.kernel.version),
-    );
-    let kernel_url_template = config.kernel.url.as_deref().unwrap_or(
-        arch_override
-            .map(|a| a.url.as_str())
-            .unwrap_or(&manifest.kernel.url),
-    );
+    let kernel_version = config
+        .kernel
+        .version
+        .as_deref()
+        .unwrap_or(&manifest.kernel.version);
+    let kernel_url_template = config.kernel.url.as_deref().unwrap_or(&manifest.kernel.url);
     let kernel_url = resolve_url(
         kernel_url_template,
         &[("version", kernel_version), ("arch", arch)],

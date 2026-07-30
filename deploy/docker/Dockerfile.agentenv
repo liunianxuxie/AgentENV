@@ -1,17 +1,4 @@
 # syntax=docker/dockerfile:1.7
-#
-# ── Building for ARM (aarch64) ────────────────────────────────────────
-#
-#   1. Compile the ARM guest kernel (see docs in ARM_SUPPORT_CHANGES.md).
-#   2. Copy the kernel image:
-#        cp arch/arm64/boot/Image deploy/docker/kernel/vmlinux.bin
-#   3. Build on an ARM host (native) or via QEMU emulation:
-#        docker build --platform linux/arm64 \
-#            -f deploy/docker/Dockerfile.agentenv \
-#            -t agentenv-runtime:arm64 .
-#
-#   For x86_64 builds, skip step 2 — the kernel is downloaded from R2.
-# ──────────────────────────────────────────────────────────────────────
 
 FROM rust:1-bookworm AS chef
 
@@ -105,18 +92,6 @@ RUN mkdir -p /workspace/config
 FROM runtime-base AS deps-stage
 COPY --from=builder --chmod=0755 /out-server /server
 COPY config/default.toml /workspace/config/default.toml
-
-# ── optional ARM kernel ───────────────────────────────────────────────
-# For aarch64 builds, copy your compiled guest kernel to
-#   deploy/docker/kernel/vmlinux.bin
-# If present, --setup-only finds it at the expected path and skips the
-# R2 download (which only carries x86_64 kernels).
-COPY deploy/docker/kernel/ /tmp/kernel/
-RUN if [ -f /tmp/kernel/vmlinux.bin ]; then \
-        mkdir -p /workspace/env/deps/kernel/vmlinux-6.1.175-arm64 && \
-        cp /tmp/kernel/vmlinux.bin /workspace/env/deps/kernel/vmlinux-6.1.175-arm64/vmlinux.bin; \
-    fi
-
 ENV AENV_CONFIG_PATH=/workspace/config/default.toml
 ENV AENV_HOME_PATH=/workspace/env
 RUN DEBIAN_FRONTEND=noninteractive /server --setup-only
