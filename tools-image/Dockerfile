@@ -95,15 +95,16 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 #   /agentenv/envd                compiled control-plane daemon
 #   /agentenv/bin/busybox         stable helper binary for init scripts
 # ---------------------------------------------------------------------------
+# Extract the full busybox binary (with runsv + svlogd) from the official
+# multi-arch image. We cannot RUN inside this image on this host (exec format
+# error), but COPY --from works because it only reads image layers.
+FROM --platform=$BUILDPLATFORM busybox:1.37.0-musl AS busybox-bin
+
 FROM --platform=$BUILDPLATFORM debian:${DEBIAN_VERSION}-slim AS rootfs
 
 ARG TOOLS_VERSION
 
-RUN sed -i 's/deb.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list.d/debian.sources 2>/dev/null || \
-    sed -i 's/deb.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list; \
-    apt-get update \
-    && apt-get install -y --no-install-recommends busybox \
-    && rm -rf /var/lib/apt/lists/*
+COPY --chmod=0755 --from=busybox-bin /bin/busybox /usr/local/bin/busybox-full
 
 COPY --chmod=0755 init /tools-rootfs/init
 COPY --chmod=0755 pivot-init /tools-rootfs/agentenv/pivot-init
@@ -117,7 +118,7 @@ RUN set -eux; \
       /tools-rootfs/proc \
       /tools-rootfs/sys/fs/cgroup \
       /tools-rootfs/agentenv/bin; \
-    cp /bin/busybox /tools-rootfs/agentenv/bin/busybox; \
+    cp /usr/local/bin/busybox-full /tools-rootfs/agentenv/bin/busybox; \
     printf '%s\n' "$TOOLS_VERSION" > /tools-rootfs/agentenv/tools-drive-version; \
     ln -sf /proc/self/mounts /tools-rootfs/etc/mtab; \
     chmod 0755 /tools-rootfs/agentenv/bin/busybox; \
