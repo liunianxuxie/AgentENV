@@ -25,7 +25,9 @@ AgentENV (AENV) is a platform for running agent environments at scale, powering 
 
 ## 📋 Prerequisites
 
-- **Linux kernel 6.8+**; the install script additionally requires **Ubuntu 24.04** (see *Quick Start* below for installation options)
+- **Linux kernel 6.8+** on x86_64 or aarch64
+- The install script requires **Ubuntu 24.04 (x86_64)**
+- ARM (aarch64) servers are supported via source build — see [ARM Quick Start](https://kvcache-ai.github.io/AgentENV/getting-started/quickstart-arm.html)
 - `/dev/kvm` access for Firecracker microVM execution
 
 ---
@@ -39,7 +41,7 @@ AgentENV (AENV) is a platform for running agent environments at scale, powering 
 
 **1. Install and start the server**
 
-*Option A — install script (Ubuntu 24.04)*
+*Option A — install script (Ubuntu 24.04, x86_64)*
 
 Install both the server and the `aenv` CLI, then start the server as a systemd service:
 
@@ -57,6 +59,11 @@ curl -fsSL https://raw.githubusercontent.com/kvcache-ai/AgentENV/main/scripts/do
 docker pull ghcr.io/kvcache-ai/aenv-server:latest
 docker run -d --privileged -v /dev:/dev -p 8000:8000 ghcr.io/kvcache-ai/aenv-server:latest
 ```
+
+*Option C — ARM (aarch64) source build*
+
+ARM servers (AWS Graviton, Ampere Altra, Kunpeng) require building from source.
+See the [ARM Quick Start](https://kvcache-ai.github.io/AgentENV/getting-started/quickstart-arm.html) for full instructions.
 
 The server is accessible at `http://127.0.0.1:8000` by default.
 
@@ -89,8 +96,9 @@ aenv start ubuntu            # starts a sandbox and attaches an interactive shel
 
 ## 🗂 Deployment
 
-For Docker Compose / Kubernetes cluster deployment and build-from-source instructions,
-see 📖 [Deployment](https://kvcache-ai.github.io/AgentENV/deployment/manual-compile.html).
+For Docker Compose / Kubernetes cluster deployment, build-from-source, and ARM
+(aarch64) instructions, see 📖 [Deployment](https://kvcache-ai.github.io/AgentENV/deployment/manual-compile.html) and
+📖 [ARM Quick Start](https://kvcache-ai.github.io/AgentENV/getting-started/quickstart-arm.html).
 
 ---
 
