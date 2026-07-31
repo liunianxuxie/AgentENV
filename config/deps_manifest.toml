@@ -1,10 +1,10 @@
 [firecracker]
 version = "1.15.1-patch-v1"
-url = "https://github.com/kvcache-ai/firecracker/releases/download/v0.1.0/firecracker-{version}-{arch}.tgz"
+url = "https://github.com/kvcache-ai/firecracker/releases/download/aenv-deps/firecracker-{version}-{arch}.tgz"
 
 [kernel]
 version = "vmlinux-6.1.175"
-url = "https://github.com/kvcache-ai/firecracker/releases/download/v0.1.0/{version}-{arch}"
+url = "https://github.com/kvcache-ai/firecracker/releases/download/aenv-deps/{version}-{arch}"
 
 [tools]
 version = "0.1.0"
