@@ -29,9 +29,10 @@ sudo dnf install -y \
     iptables iproute umoci zstd curl libaio
 ```
 
-> **openEuler ublk note**: openEuler kernels ship with `CONFIG_BLK_DEV_UBLK`
-> disabled by default. Set `[ublk].enabled = false` in your config unless you
-> have rebuilt the host kernel with ublk support.
+> **ublk**: enabled by default (overlaybd snapshots + on-demand loading).
+> Works on Ubuntu/Debian ARM out of the box. openEuler kernels ship with
+> `CONFIG_BLK_DEV_UBLK` disabled — if you need full functionality on
+> openEuler, rebuild the host kernel with ublk enabled.
 
 ## 1. Install Rust
 
@@ -88,14 +89,18 @@ Edit `config/arm.toml`:
 drive_path = "/path/to/AgentENV/tools-image/out/tools-0.1.0-arm64.ext4"
 version = "0.1.0"
 
-# Disable ublk if the host kernel lacks CONFIG_BLK_DEV_UBLK.
-[ublk]
-enabled = false
-
 # ARM uses MMIO, not PCI.
 [firecracker]
 boot_args = "console=ttyS0 reboot=k panic=1 init=/init"
 ```
+
+> **ublk (overlaybd storage)**: ublk is enabled by default and works on ARM hosts
+> where the kernel has `CONFIG_BLK_DEV_UBLK` (Ubuntu ARM, Debian ARM, etc.).
+> If your host kernel lacks ublk (e.g. openEuler default), disable it:
+> ```toml
+> [ublk]
+> enabled = false
+> ```
 
 ## 5. First-run setup
 
