@@ -27,7 +27,7 @@
 #   GO_VERSION           Go toolchain used to compile envd.
 #   BUSYBOX_IMAGE        BusyBox image copied into the guest tools rootfs.
 
-ARG BUSYBOX_IMAGE=busybox:1.37.0
+ARG BUSYBOX_IMAGE=busybox:1.37.0-musl
 ARG DEBIAN_VERSION=bookworm
 ARG GO_VERSION=1.25.4
 ARG TARGETPLATFORM=linux/amd64
@@ -95,10 +95,10 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 #   /agentenv/envd                compiled control-plane daemon
 #   /agentenv/bin/busybox         stable helper binary for init scripts
 # ---------------------------------------------------------------------------
-# Extract the full busybox binary (with runsv + svlogd) from the official
-# multi-arch image. We cannot RUN inside this image on this host (exec format
-# error), but COPY --from works because it only reads image layers.
-FROM --platform=$BUILDPLATFORM busybox:1.37.0-musl AS busybox-bin
+# Pull the full busybox binary (with runsv + svlogd) for the target
+# architecture. We cannot RUN inside this image, but COPY --from works
+# because it only reads image layers.
+FROM --platform=${TARGETPLATFORM} ${BUSYBOX_IMAGE} AS busybox-bin
 
 FROM --platform=$BUILDPLATFORM debian:${DEBIAN_VERSION}-slim AS rootfs
 

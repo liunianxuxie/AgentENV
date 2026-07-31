@@ -560,9 +560,11 @@ impl AppConfig {
                 .version
                 .as_deref()
                 .unwrap_or(&manifest.kernel.version);
+            let arch = std::env::consts::ARCH;
             self.deps_path
                 .join("kernel")
                 .join(version)
+                .join(arch)
                 .join("vmlinux.bin")
         })
     }
