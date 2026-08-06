@@ -189,21 +189,19 @@ impl PosixFsCatalogStore {
             SnapshotAlias::parse(id_or_alias).map_err(|error| RepositoryError::InvalidRequest {
                 reason: error.to_string(),
             })?;
-        self.with_alias_lock(&alias, |store| {
-            let Some(id) = store.load_alias_target(&alias)? else {
-                return Ok(None);
-            };
-            match store.load_record_by_id_unlocked(&id)? {
-                Some(record) => Ok(Some(record)),
-                None => {
-                    store.remove_file_if_exists(&PosixFsSnapshotArtifactLayout::alias_path(
-                        &store.root,
-                        &alias,
-                    ))?;
-                    Ok(None)
-                }
+        let Some(id) = self.load_alias_target(&alias)? else {
+            return Ok(None);
+        };
+        match self.load_record_by_id_unlocked(&id)? {
+            Some(record) => Ok(Some(record)),
+            None => {
+                self.remove_file_if_exists(&PosixFsSnapshotArtifactLayout::alias_path(
+                    &self.root,
+                    &alias,
+                ))?;
+                Ok(None)
             }
-        })
+        }
     }
 
     pub(crate) fn list(&self, filter: SnapshotListFilter) -> RepositoryResult<Vec<SnapshotRecord>> {
@@ -288,17 +286,15 @@ impl PosixFsCatalogStore {
             SnapshotAlias::parse(alias).map_err(|error| RepositoryError::InvalidRequest {
                 reason: error.to_string(),
             })?;
-        self.with_alias_lock(&alias, |store| {
-            let Some(id) = store.load_alias_target(&alias)? else {
-                return Ok(None);
-            };
-            if store.load_record_by_id_unlocked(&id)?.is_some() {
-                return Ok(Some(id));
-            }
-            let alias_path = PosixFsSnapshotArtifactLayout::alias_path(&store.root, &alias);
-            store.remove_file_if_exists(&alias_path)?;
-            Ok(None)
-        })
+        let Some(id) = self.load_alias_target(&alias)? else {
+            return Ok(None);
+        };
+        if self.load_record_by_id_unlocked(&id)?.is_some() {
+            return Ok(Some(id));
+        }
+        let alias_path = PosixFsSnapshotArtifactLayout::alias_path(&self.root, &alias);
+        self.remove_file_if_exists(&alias_path)?;
+        Ok(None)
     }
 
     fn aliases_dir(&self) -> PathBuf {
